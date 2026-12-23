@@ -1,0 +1,109 @@
+[
+  {
+    "titulo": "Tutorial de Desarrollo Web Básico en Laravel",
+    "descripcion_corta": "Aprende a crear un sitio web básico utilizando Laravel 5, cubriendo rutas, vistas, controladores y migraciones.",
+    "ingredientes": [
+      "PHP",
+      "Composer",
+      "Laravel 5",
+      "Editor de código (como VS Code)",
+      "Servidor local (como XAMPP o Artisan)"
+    ],
+    "pasos": [
+      "Instalar PHP y Composer en el sistema.",
+      "Crear un nuevo proyecto utilizando Laravel a través de Composer.",
+      "Configurar las rutas en el archivo web.php.",
+      "Crear y configurar los controladores necesarios.",
+      "Diseñar las vistas utilizando Blade.",
+      "Configurar las migraciones y la base de datos.",
+      "Ejecutar el servidor local y probar el sitio web."
+    ],
+    "tiempo_estimado": "1 hora",
+    "categoria": "Tecnología y Programación",
+    "imagen_url": "https://i.ytimg.com/vi_webp/jnvu1GpylP0/maxresdefault.webp",
+    "link_original": "https://www.youtube.com/watch?reload=9&v=jnvu1GpylP0",
+    "plataforma": "YouTube",
+    "es_favorito": false,
+    "id": 1
+  },
+  {
+    "titulo": "Nodejs y Mongodb Aplicación completa",
+    "descripcion_corta": "Aprende a crear una aplicación web Backend y Frontend utilizando Nodejs, Mongodb, Express y Bootstrap4, implementando Login, Registro y un CRUD completo de notas.",
+    "ingredientes": [
+      "Node.js",
+      "Express",
+      "MongoDB",
+      "Mongoose",
+      "Handlebars o motor de plantillas similar",
+      "Bootstrap 4",
+      "CSS"
+    ],
+    "pasos": [
+      "Configurar el entorno de desarrollo y el servidor backend con Node.js y Express.",
+      "Conectar la base de datos MongoDB utilizando Mongoose.",
+      "Diseñar las vistas y plantillas para la interfaz de usuario con Bootstrap 4.",
+      "Implementar las operaciones CRUD para la gestión de notas.",
+      "Crear el sistema de registro de usuarios (Sign Up).",
+      "Implementar el sistema de inicio de sesión (Sign In) y la autenticación.",
+      "Proteger las rutas del servidor para restringir el acceso a usuarios no autenticados.",
+      "Configurar la navegación y los datos personales de los usuarios."
+    ],
+    "tiempo_estimado": "3 horas y 30 minutos",
+    "categoria": "Desarrollo Web",
+    "imagen_url": "https://i.ytimg.com/vi_webp/-bI0diefasA/maxresdefault.webp",
+    "link_original": "https://youtu.be/-bI0diefasA",
+    "plataforma": "YouTube",
+    "es_favorito": false,
+    "id": 2
+  },
+  {
+    "titulo": "Curso ASP.NET C# 1° | Introducción ASP.Net 4.0",
+    "descripcion_corta": "Introducción práctica al desarrollo de aplicaciones web en ASP.NET C# usando ADO.NET, HTML y JavaScript.",
+    "ingredientes": [
+      "Visual Studio",
+      "Framework .NET 4.0",
+      "ADO.NET 3.5",
+      "Base de datos relacional",
+      "HTML y JavaScript"
+    ],
+    "pasos": [
+      "Configurar el entorno de desarrollo en Visual Studio para ASP.NET 4.0.",
+      "Establecer la conexión con la base de datos relacional utilizando ADO.NET 3.5.",
+      "Diseñar la interfaz web utilizando HTML y JavaScript.",
+      "Implementar la lógica de programación en C# con código comentado.",
+      "Ejecutar y probar la aplicación web."
+    ],
+    "tiempo_estimado": "30 minutos",
+    "categoria": "Programación",
+    "imagen_url": "https://i.ytimg.com/vi/ju7h_Eq8sCs/maxresdefault.jpg",
+    "link_original": "https://youtu.be/ju7h_Eq8sCs",
+    "plataforma": "YouTube",
+    "es_favorito": false,
+    "id": 4
+  },
+  {
+    "titulo": "Crear un proyecto Web Java en Eclipse",
+    "descripcion_corta": "Tutorial para crear y ejecutar un Dynamic Web Project en Java usando Eclipse y Apache Tomcat.",
+    "ingredientes": [
+      "Eclipse IDE",
+      "Apache Tomcat",
+      "Java",
+      "MySQL",
+      "DAO y JSPs"
+    ],
+    "pasos": [
+      "Abrir el entorno de desarrollo Eclipse.",
+      "Crear un nuevo Dynamic Web Project.",
+      "Configurar el contenedor de servlets Apache Tomcat.",
+      "Estructurar las clases DAO y las vistas JSP.",
+      "Conectar la base de datos MySQL al proyecto."
+    ],
+    "tiempo_estimado": "20 minutos",
+    "categoria": "Programacion",
+    "imagen_url": "https://i.ytimg.com/vi_webp/8YPdnj48pAY/maxresdefault.webp",
+    "link_original": "https://youtu.be/8YPdnj48pAY",
+    "plataforma": "YouTube",
+    "es_favorito": false,
+    "id": 5
+  }
+]
