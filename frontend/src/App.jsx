@@ -1,68 +1,145 @@
-import { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { useRecipesApp } from './hooks/useRecipesApp';
+import { RecipeFilters } from './components/RecipeFilters';
+import { RecipeList } from './components/RecipeList';
+import { RecipeDetail } from './components/RecipeDetail';
+import { ReviewQueue } from './components/ReviewQueue';
+import { TelegramImport } from './components/TelegramImport';
+import { NewRecipeModal } from './components/NewRecipeModal';
+import './App.css';
 
-const CATEGORIAS = [
-  'todas',
-  'brownies',
-  'tartas de queso',
-  'galletas',
-  'magdalenas',
-  'platos principales'
-];
+export function App() {
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-function App() {
-  const [recetas, setRecetas] = useState([]);
-  const [categoriaActiva, setCategoriaActiva] = useState('todas');
-
-  useEffect(() => {
-    // Llamada a tu backend filtrando por categoría
-    fetch(`http://localhost:3001/api/recetas?categoria=${encodeURIComponent(categoriaActiva)}`)
-      .then(res => res.json())
-      .then(data => setRecetas(data))
-      .catch(err => console.error('Error cargando recetas:', err));
-  }, [categoriaActiva]);
+  const {
+    activeTab,
+    recipes,
+    categories,
+    reviewQueue,
+    selectedRecipe,
+    loading,
+    error,
+    successMessage,
+    searchQuery,
+    selectedCategory,
+    setError,
+    setSearchQuery,
+    setSelectedCategory,
+    setSelectedRecipe,
+    handleTabChange,
+    handleSelectRecipe,
+    handleToggleFavorite,
+    handleDeleteRecipe,
+    handleApprove,
+    handleReject,
+    handleRunImport,
+    handleCreateRecipe,
+  } = useRecipesApp();
 
   return (
-    <div style={{ padding: '2rem', fontFamily: 'sans-serif' }}>
-      <h1>Mis Recetas</h1>
-
-      {/* Botones de filtro por categoría */}
-      <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
-        {CATEGORIAS.map(cat => (
-          <button
-            key={cat}
-            onClick={() => setCategoriaActiva(cat)}
-            style={{
-              padding: '0.5rem 1rem',
-              cursor: 'pointer',
-              fontWeight: categoriaActiva === cat ? 'bold' : 'normal',
-              backgroundColor: categoriaActiva === cat ? '#333' : '#eee',
-              color: categoriaActiva === cat ? '#fff' : '#000',
-              border: 'none',
-              borderRadius: '6px',
-              textTransform: 'capitalize'
-            }}
-          >
-            {cat}
+    <div className="app-container">
+      <header className="app-header">
+        <div className="logo-area">
+          <h1>🍳 Recetas de Telegram</h1>
+          <p>Biblioteca Inteligente de Recetas Caseras</p>
+        </div>
+        <div className="header-actions">
+          <button className="btn-primary" onClick={() => setIsModalOpen(true)}>
+            + Nueva Receta
           </button>
-        ))}
-      </div>
+        </div>
+      </header>
 
-      {/* Listado de recetas filtradas */}
-      <div style={{ display: 'grid', gap: '1rem' }}>
-        {recetas.length === 0 ? (
-          <p>No hay recetas en esta categoría todavía.</p>
-        ) : (
-          recetas.map(receta => (
-            <div key={receta.id} style={{ border: '1px solid #ddd', padding: '1rem', borderRadius: '8px' }}>
-              <span style={{ fontSize: '0.8rem', color: '#666', textTransform: 'uppercase' }}>
-                {receta.categoria}
-              </span>
-              <h2 style={{ margin: '0.25rem 0' }}>{receta.titulo}</h2>
-              <p style={{ margin: 0 }}>⏱️ {receta.tiempo}</p>
-            </div>
-          ))
+      {error && (
+        <div className="alert alert-error">
+          {error} <button onClick={() => setError(null)}>✕</button>
+        </div>
+      )}
+      {successMessage && (
+        <div className="alert alert-success">{successMessage}</div>
+      )}
+
+      <nav className="app-tabs">
+        <button
+          className={activeTab === 'recipes' ? 'tab active' : 'tab'}
+          onClick={() => handleTabChange('recipes')}
+        >
+          📚 Biblioteca
+        </button>
+        <button
+          className={activeTab === 'favorites' ? 'tab active' : 'tab'}
+          onClick={() => handleTabChange('favorites')}
+        >
+          ⭐ Favoritos
+        </button>
+        <button
+          className={activeTab === 'review' ? 'tab active' : 'tab'}
+          onClick={() => handleTabChange('review')}
+        >
+          🔍 Cola de Revisión ({reviewQueue.length})
+        </button>
+        <button
+          className={activeTab === 'import' ? 'tab active' : 'tab'}
+          onClick={() => handleTabChange('import')}
+        >
+          📥 Importar Telegram
+        </button>
+      </nav>
+
+      <main className="app-main">
+        {(activeTab === 'recipes' || activeTab === 'favorites') && (
+          selectedRecipe ? (
+            <RecipeDetail
+              recipe={selectedRecipe}
+              onBack={() => setSelectedRecipe(null)}
+              onToggleFavorite={handleToggleFavorite}
+              onDelete={handleDeleteRecipe}
+            />
+          ) : (
+            <>
+              <RecipeFilters
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                selectedCategory={selectedCategory}
+                onCategoryChange={setSelectedCategory}
+                categories={categories}
+              />
+              <RecipeList
+                recipes={recipes}
+                categories={categories}
+                loading={loading}
+                onSelectRecipe={handleSelectRecipe}
+                onToggleFavorite={handleToggleFavorite}
+                onDeleteRecipe={handleDeleteRecipe}
+              />
+            </>
+          )
         )}
-      </div>
+
+        {activeTab === 'review' && (
+          <ReviewQueue
+            queue={reviewQueue}
+            categories={categories}
+            loading={loading}
+            onApprove={handleApprove}
+            onReject={handleReject}
+          />
+        )}
+
+        {activeTab === 'import' && (
+          <TelegramImport
+            loading={loading}
+            onRunImport={handleRunImport}
+          />
+        )}
+      </main>
+
+      <NewRecipeModal
+        isOpen={isModalOpen}
+        categories={categories}
+        onClose={() => setIsModalOpen(false)}
+        onSubmit={handleCreateRecipe}
+      />
     </div>
   );
 }
