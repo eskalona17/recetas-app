@@ -20,6 +20,9 @@ export function App() {
     setPage,
     categories,
     reviewQueue,
+    reviewPagination,
+    reviewPage,
+    setReviewPage,
     selectedRecipe,
     loading,
     error,
@@ -47,7 +50,7 @@ export function App() {
       <Header
         activeTab={activeTab}
         setActiveTab={handleTabChange}
-        reviewCount={reviewQueue.length}
+        reviewCount={reviewPagination.total}
         onOpenNewModal={() => setIsModalOpen(true)}
       />
 
@@ -66,7 +69,7 @@ export function App() {
       <Navbar
         activeTab={activeTab}
         setActiveTab={handleTabChange}
-        reviewCount={reviewQueue.length}
+        reviewCount={reviewPagination.total}
         setOnlyFavorites={setOnlyFavorites}
         setSelectedRecipe={setSelectedRecipe}
       />
@@ -123,6 +126,9 @@ export function App() {
             queue={reviewQueue}
             categories={categories}
             loading={loading}
+            pagination={reviewPagination}
+            page={reviewPage}
+            onPageChange={setReviewPage}
             onApprove={handleApprove}
             onReject={handleReject}
           />

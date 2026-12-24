@@ -19,6 +19,8 @@ export function useRecipesApp() {
   const [page, setPage] = useState(1);
   const [categories, setCategories] = useState([]);
   const [reviewQueue, setReviewQueue] = useState([]);
+  const [reviewPagination, setReviewPagination] = useState({ total: 0, page: 1, limit: 9, totalPages: 1 });
+  const [reviewPage, setReviewPage] = useState(1);
   const [selectedRecipe, setSelectedRecipe] = useState(null);
 
   const [loading, setLoading] = useState(false);
@@ -41,6 +43,7 @@ export function useRecipesApp() {
   // Resetear a página 1 al cambiar de categoría o pestaña
   useEffect(() => {
     setPage(1);
+    setReviewPage(1);
   }, [selectedCategory, activeTab]);
 
   // Autocierre limpio del mensaje de éxito
@@ -63,15 +66,16 @@ export function useRecipesApp() {
   const loadReviewQueue = useCallback(async (showLoader = true) => {
     if (showLoader) setLoading(true);
     try {
-      const data = await fetchReviewQueue();
-      setReviewQueue(data);
+      const res = await fetchReviewQueue({ page: reviewPage, limit: 9 });
+      setReviewQueue(res.data || []);
+      setReviewPagination(res.pagination || { total: 0, page: 1, limit: 9, totalPages: 1 });
     } catch (err) {
       console.error(err);
       setError('Error al cargar la cola de revisión');
     } finally {
       if (showLoader) setLoading(false);
     }
-  }, []);
+  }, [reviewPage]);
 
   const loadRecipes = useCallback(async () => {
     setLoading(true);
@@ -177,6 +181,7 @@ export function useRecipesApp() {
     try {
       await approveRecipe(id, categoryId ? Number(categoryId) : null);
       setReviewQueue((prev) => prev.filter((r) => r.id !== id));
+      setReviewPagination((prev) => ({ ...prev, total: Math.max(0, prev.total - 1) }));
       setSuccessMessage('Receta aprobada y añadida a la biblioteca');
       loadCategories();
     } catch (err) {
@@ -189,6 +194,7 @@ export function useRecipesApp() {
     try {
       await rejectRecipe(id);
       setReviewQueue((prev) => prev.filter((r) => r.id !== id));
+      setReviewPagination((prev) => ({ ...prev, total: Math.max(0, prev.total - 1) }));
       setSuccessMessage('Receta descartada');
     } catch (err) {
       console.error(err);
@@ -241,6 +247,9 @@ export function useRecipesApp() {
     setPage,
     categories,
     reviewQueue,
+    reviewPagination,
+    reviewPage,
+    setReviewPage,
     selectedRecipe,
     loading,
     error,

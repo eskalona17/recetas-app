@@ -58,8 +58,9 @@ export async function createCategory(name) {
   return handleResponse(res, 'Error al crear categoría');
 }
 
-export async function fetchReviewQueue() {
-  const res = await fetch(`${API_BASE}/review`);
+export async function fetchReviewQueue(params = {}) {
+  const query = new URLSearchParams(params).toString();
+  const res = await fetch(`${API_BASE}/review${query ? `?${query}` : ''}`);
   return handleResponse(res, 'Error al cargar la cola de revisión');
 }
 
