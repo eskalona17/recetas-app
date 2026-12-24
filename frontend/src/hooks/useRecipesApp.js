@@ -13,8 +13,10 @@ import {
 } from '../api';
 
 export function useRecipesApp() {
-  const [activeTab, setActiveTab] = useState('recipes');
   const [recipes, setRecipes] = useState([]);
+  const [activeTab, setActiveTab] = useState('recipes');
+  const [pagination, setPagination] = useState({ total: 0, page: 1, limit: 9, totalPages: 1 });
+  const [page, setPage] = useState(1);
   const [categories, setCategories] = useState([]);
   const [reviewQueue, setReviewQueue] = useState([]);
   const [selectedRecipe, setSelectedRecipe] = useState(null);
@@ -29,9 +31,17 @@ export function useRecipesApp() {
 
   // Debounce de 300ms para no saturar el backend al escribir
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300);
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+      setPage(1);
+    }, 300);
     return () => clearTimeout(timer);
   }, [searchQuery]);
+
+  // Resetear a página 1 al cambiar de categoría o pestaña
+  useEffect(() => {
+    setPage(1);
+  }, [selectedCategory, activeTab]);
 
   // Autocierre limpio del mensaje de éxito
   useEffect(() => {
@@ -67,7 +77,7 @@ export function useRecipesApp() {
     setLoading(true);
     setError(null);
     try {
-      const params = { status: 'approved' };
+      const params = { status: 'approved', page, limit: 9 };
       if (debouncedSearch) params.search = debouncedSearch;
       if (selectedCategory && selectedCategory !== 'todas') {
         params.categoria = selectedCategory;
@@ -76,15 +86,16 @@ export function useRecipesApp() {
         params.favorite = 'true';
       }
 
-      const data = await fetchRecipes(params);
-      setRecipes(data);
+      const res = await fetchRecipes(params);
+      setRecipes(res.data || []);
+      setPagination(res.pagination || { total: 0, page: 1, limit: 9, totalPages: 1 });
     } catch (err) {
       console.error(err);
       setError('Error al conectar con la API del backend');
     } finally {
       setLoading(false);
     }
-  }, [activeTab, debouncedSearch, selectedCategory]);
+  }, [activeTab, debouncedSearch, selectedCategory, page]);
 
   // Carga inicial de categorías y contador de cola de revisión
   useEffect(() => {
@@ -92,7 +103,7 @@ export function useRecipesApp() {
     loadReviewQueue(false);
   }, [loadCategories, loadReviewQueue]);
 
-  // Recarga según pestaña y filtros activos
+  // Recarga según pestaña, filtros activos y paginación
   useEffect(() => {
     if (activeTab === 'recipes' || activeTab === 'favorites') {
       loadRecipes();
@@ -129,6 +140,7 @@ export function useRecipesApp() {
 
       if (activeTab === 'favorites' && !newFavStatus) {
         setRecipes((prev) => prev.filter((r) => r.id !== recipe.id));
+        setPagination((prev) => ({ ...prev, total: Math.max(0, prev.total - 1) }));
       } else {
         setRecipes((prev) =>
           prev.map((r) => (r.id === recipe.id ? { ...r, is_favorite: newFavStatus } : r))
@@ -154,6 +166,7 @@ export function useRecipesApp() {
       setSelectedRecipe((prev) => (prev && prev.id === id ? null : prev));
       setSuccessMessage('Receta eliminada correctamente');
       loadCategories();
+      loadRecipes();
     } catch (err) {
       console.error(err);
       setError('Error al eliminar receta');
@@ -223,6 +236,9 @@ export function useRecipesApp() {
   return {
     activeTab,
     recipes,
+    pagination,
+    page,
+    setPage,
     categories,
     reviewQueue,
     selectedRecipe,

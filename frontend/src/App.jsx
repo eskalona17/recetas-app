@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useRecipesApp } from './hooks/useRecipesApp';
+import { Header, Navbar } from './components/Header';
 import { RecipeFilters } from './components/RecipeFilters';
 import { RecipeList } from './components/RecipeList';
 import { RecipeDetail } from './components/RecipeDetail';
@@ -14,6 +15,9 @@ export function App() {
   const {
     activeTab,
     recipes,
+    pagination,
+    page,
+    setPage,
     categories,
     reviewQueue,
     selectedRecipe,
@@ -34,69 +38,64 @@ export function App() {
     handleReject,
     handleRunImport,
     handleCreateRecipe,
+    updateRecipe,
+    setOnlyFavorites,
   } = useRecipesApp();
 
   return (
     <div className="app-container">
-      <header className="app-header">
-        <div className="logo-area">
-          <h1>🍳 Recetas de Telegram</h1>
-          <p>Biblioteca Inteligente de Recetas Caseras</p>
-        </div>
-        <div className="header-actions">
-          <button className="btn-primary" onClick={() => setIsModalOpen(true)}>
-            + Nueva Receta
-          </button>
-        </div>
-      </header>
+      <Header
+        activeTab={activeTab}
+        setActiveTab={handleTabChange}
+        reviewCount={reviewQueue.length}
+        onOpenNewModal={() => setIsModalOpen(true)}
+      />
 
       {error && (
         <div className="alert alert-error">
-          {error} <button onClick={() => setError(null)}>✕</button>
+          <span>⚠️ {error}</span> 
+          <button onClick={() => setError(null)}>✕</button>
         </div>
       )}
       {successMessage && (
-        <div className="alert alert-success">{successMessage}</div>
+        <div className="alert alert-success">
+          <span>✨ {successMessage}</span>
+        </div>
       )}
 
-      <nav className="app-tabs">
-        <button
-          className={activeTab === 'recipes' ? 'tab active' : 'tab'}
-          onClick={() => handleTabChange('recipes')}
-        >
-          📚 Biblioteca
-        </button>
-        <button
-          className={activeTab === 'favorites' ? 'tab active' : 'tab'}
-          onClick={() => handleTabChange('favorites')}
-        >
-          ⭐ Favoritos
-        </button>
-        <button
-          className={activeTab === 'review' ? 'tab active' : 'tab'}
-          onClick={() => handleTabChange('review')}
-        >
-          🔍 Cola de Revisión ({reviewQueue.length})
-        </button>
-        <button
-          className={activeTab === 'import' ? 'tab active' : 'tab'}
-          onClick={() => handleTabChange('import')}
-        >
-          📥 Importar Telegram
-        </button>
-      </nav>
+      <Navbar
+        activeTab={activeTab}
+        setActiveTab={handleTabChange}
+        reviewCount={reviewQueue.length}
+        setOnlyFavorites={setOnlyFavorites}
+        setSelectedRecipe={setSelectedRecipe}
+      />
 
       <main className="app-main">
         {(activeTab === 'recipes' || activeTab === 'favorites') && (
           selectedRecipe ? (
             <RecipeDetail
               recipe={selectedRecipe}
+              categories={categories}
               onBack={() => setSelectedRecipe(null)}
               onToggleFavorite={handleToggleFavorite}
-              onDelete={handleDeleteRecipe}
+              onUpdate={async (id, data) => {
+                await updateRecipe(id, data);
+                handleSelectRecipe(id);
+              }}
             />
           ) : (
-            <>
+            <div className="recipes-view">
+              <div className="hero-section">
+                <div className="breadcrumb">
+                  <a href="#">🏠</a> <span>/</span> <a href="#">Recipes</a>
+                </div>
+                <h1 className="hero-title">Recipes and Dinner Ideas for Every Opportunity</h1>
+                <p className="hero-subtitle">
+                  In this collection of tried and tested HelloFresh recipes, you'll find a mix of old classics, exciting fusion recipes and dishes from around the globe. There's no shortage of delicious recipes everyone will love, all made in just six easy steps.
+                </p>
+              </div>
+
               <RecipeFilters
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
@@ -108,11 +107,14 @@ export function App() {
                 recipes={recipes}
                 categories={categories}
                 loading={loading}
+                pagination={pagination}
+                page={page}
+                onPageChange={setPage}
                 onSelectRecipe={handleSelectRecipe}
                 onToggleFavorite={handleToggleFavorite}
                 onDeleteRecipe={handleDeleteRecipe}
               />
-            </>
+            </div>
           )
         )}
 

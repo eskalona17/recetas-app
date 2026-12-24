@@ -6,44 +6,60 @@ const router = Router();
 // GET /api/recipes
 router.get('/', (req, res) => {
   const db = getDb();
-  const { categoria, search, favorite, status } = req.query;
+  const { categoria, search, favorite, status, page = 1, limit = 9 } = req.query;
 
-  let query = `
-    SELECT r.*, c.name as category_name 
-    FROM recipes r 
-    LEFT JOIN categories c ON r.category_id = c.id 
-    WHERE 1=1
-  `;
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
+  const limitNum = Math.max(1, parseInt(limit, 10) || 9);
+  const offset = (pageNum - 1) * limitNum;
+
+  let whereClause = `WHERE 1=1`;
   const params = [];
 
   if (status) {
-    query += ` AND r.review_status = ?`;
+    whereClause += ` AND r.review_status = ?`;
     params.push(status);
   } else {
-    // Por defecto mostrar aprobadas o todas si se especifica
-    query += ` AND r.review_status = 'approved'`;
+    whereClause += ` AND r.review_status = 'approved'`;
   }
 
   if (categoria && categoria !== 'todas') {
-    query += ` AND c.normalized_name = ?`;
+    whereClause += ` AND c.normalized_name = ?`;
     params.push(categoria.toLowerCase().trim());
   }
 
   if (search) {
-    query += ` AND (r.title LIKE ? OR r.short_description LIKE ? OR r.raw_text LIKE ?)`;
+    whereClause += ` AND (r.title LIKE ? OR r.short_description LIKE ? OR r.raw_text LIKE ?)`;
     const searchTerm = `%${search}%`;
     params.push(searchTerm, searchTerm, searchTerm);
   }
 
   if (favorite === 'true') {
-    query += ` AND r.is_favorite = 1`;
+    whereClause += ` AND r.is_favorite = 1`;
   }
 
-  query += ` ORDER BY r.created_at DESC`;
-
   try {
-    const stmt = db.prepare(query);
-    const rows = stmt.all(...params);
+    // 1. Contar total de registros para paginación
+    const countQuery = `
+      SELECT COUNT(*) as total 
+      FROM recipes r 
+      LEFT JOIN categories c ON r.category_id = c.id 
+      ${whereClause}
+    `;
+    const countStmt = db.prepare(countQuery);
+    const { total } = countStmt.get(...params);
+
+    // 2. Obtener la página actual de registros con LIMIT y OFFSET
+    const dataQuery = `
+      SELECT r.*, c.name as category_name 
+      FROM recipes r 
+      LEFT JOIN categories c ON r.category_id = c.id 
+      ${whereClause}
+      ORDER BY r.created_at DESC
+      LIMIT ? OFFSET ?
+    `;
+    const dataStmt = db.prepare(dataQuery);
+    const rows = dataStmt.all(...params, limitNum, offset);
+
     // Parsear JSON fields
     const parsed = rows.map(r => ({
       ...r,
@@ -51,7 +67,16 @@ router.get('/', (req, res) => {
       steps: JSON.parse(r.steps || '[]'),
       is_favorite: Boolean(r.is_favorite)
     }));
-    res.json(parsed);
+
+    res.json({
+      data: parsed,
+      pagination: {
+        total,
+        page: pageNum,
+        limit: limitNum,
+        totalPages: Math.ceil(total / limitNum)
+      }
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

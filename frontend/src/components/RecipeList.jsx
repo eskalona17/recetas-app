@@ -4,6 +4,9 @@ export function RecipeList({
   recipes,
   categories,
   loading,
+  pagination,
+  page,
+  onPageChange,
   onSelectRecipe,
   onToggleFavorite,
   onDeleteRecipe,
@@ -14,42 +17,55 @@ export function RecipeList({
   };
 
   if (loading) {
-    return <div className="loading-state">Cargando recetas...</div>;
+    return (
+      <div className="loading-state-container">
+        <div className="spinner"></div>
+        <p>Cargando deliciosas recetas...</p>
+      </div>
+    );
   }
 
   if (recipes.length === 0) {
     return (
       <div className="empty-state">
-        <p>No se encontraron recetas con los filtros actuales.</p>
+        <div className="empty-icon">🍳</div>
+        <h3>No se encontraron recetas</h3>
+        <p>Prueba con otros términos de búsqueda o selecciona otra categoría.</p>
       </div>
     );
   }
 
-  return (
-    <div className="recipes-grid">
-      {recipes.map((recipe) => (
-        <article
-          key={recipe.id}
-          className="recipe-card"
-          onClick={() => onSelectRecipe(recipe.id)}
-        >
-          {recipe.image_url && (
-            <img
-              src={recipe.image_url}
-              alt={recipe.title}
-              className="recipe-card-image"
-            />
-          )}
+  const { totalPages } = pagination;
 
-          <div className="recipe-card-body">
-            <div className="recipe-card-header">
+  return (
+    <div className="recipe-list-wrapper">
+      <div className="recipes-grid">
+        {recipes.map((recipe) => (
+          <article
+            key={recipe.id}
+            className="recipe-card"
+            onClick={() => onSelectRecipe(recipe.id)}
+          >
+            <div className="recipe-card-image-container">
+              {recipe.image_url ? (
+                <img
+                  src={recipe.image_url}
+                  alt={recipe.title}
+                  className="recipe-card-image"
+                  loading="lazy"
+                />
+              ) : (
+                <div className="recipe-card-placeholder">
+                  <span>🍲</span>
+                </div>
+              )}
               <span className="recipe-category-badge">
                 {recipe.category_name || getCategoryName(recipe.category_id)}
               </span>
-              <div className="recipe-card-actions">
+              <div className="recipe-card-top-actions">
                 <button
                   type="button"
-                  className={`btn-icon ${recipe.is_favorite ? 'is-favorite' : ''}`}
+                  className={`btn-icon-float ${recipe.is_favorite ? 'is-favorite' : ''}`}
                   title={recipe.is_favorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
                   onClick={(e) => onToggleFavorite(recipe, e)}
                 >
@@ -57,7 +73,7 @@ export function RecipeList({
                 </button>
                 <button
                   type="button"
-                  className="btn-icon btn-delete"
+                  className="btn-icon-float btn-delete"
                   title="Eliminar receta"
                   onClick={(e) => onDeleteRecipe(recipe.id, e)}
                 >
@@ -66,18 +82,46 @@ export function RecipeList({
               </div>
             </div>
 
-            <h3 className="recipe-card-title">{recipe.title}</h3>
-            {recipe.short_description && (
-              <p className="recipe-card-desc">{recipe.short_description}</p>
-            )}
+            <div className="recipe-card-body">
+              <h3 className="recipe-card-title">{recipe.title}</h3>
+              {recipe.short_description && (
+                <p className="recipe-card-desc">{recipe.short_description}</p>
+              )}
 
-            <div className="recipe-card-meta">
-              {recipe.estimated_time && <span>⏱️ {recipe.estimated_time}</span>}
-              {recipe.servings && <span>🍽️ {recipe.servings}</span>}
+              <div className="recipe-card-meta">
+                {recipe.estimated_time && (
+                  <span className="meta-item">⏱️ {recipe.estimated_time}</span>
+                )}
+                {recipe.servings && (
+                  <span className="meta-item">🍽️ {recipe.servings} porciones</span>
+                )}
+              </div>
             </div>
+          </article>
+        ))}
+      </div>
+
+      {totalPages > 1 && (
+        <div className="pagination-container">
+          <button
+            className="pagination-btn"
+            disabled={page <= 1}
+            onClick={() => onPageChange(page - 1)}
+          >
+            ← Anterior
+          </button>
+          <div className="pagination-info">
+            Página <strong>{page}</strong> de <strong>{totalPages}</strong>
           </div>
-        </article>
-      ))}
+          <button
+            className="pagination-btn"
+            disabled={page >= totalPages}
+            onClick={() => onPageChange(page + 1)}
+          >
+            Siguiente →
+          </button>
+        </div>
+      )}
     </div>
   );
 }
