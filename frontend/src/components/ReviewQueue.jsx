@@ -1,3 +1,6 @@
+import { motion } from 'framer-motion';
+import { Search } from 'lucide-react';
+
 import React, { useState } from 'react';
 import { Check, Sparkles, Clock, ListChecks, Eye, Edit, Trash2 } from 'lucide-react';
 
@@ -19,6 +22,13 @@ export function ReviewQueue({
     short_description: '',
     category_id: ''
   });
+  const [searchQuery, setSearchQuery] = useState('');
+  const filteredQueue = React.useMemo(() => {
+    if (!searchQuery) return queue;
+    const q = searchQuery.toLowerCase();
+    return queue.filter(r => r.title?.toLowerCase().includes(q) || r.short_description?.toLowerCase().includes(q));
+  }, [queue, searchQuery]);
+
 
   if (loading) {
     return <div className="loading-state">Cargando cola de revisión...</div>;
@@ -69,6 +79,19 @@ export function ReviewQueue({
   return (
     <div className="review-container">
       <h2>
+      <div className="filters-bar" style={{ marginBottom: '16px' }}>
+        <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+          <Search size={18} style={{ position: 'absolute', left: '10px', color: '#666' }} />
+          <input 
+            type="text"
+            placeholder="Buscar en la cola..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            style={{ width: '100%', padding: '8px 8px 8px 35px', borderRadius: '8px', border: '1px solid #ccc' }}
+          />
+        </div>
+      </div>
+
         <ListChecks size={24} style={{ marginRight: '8px', verticalAlign: 'middle', color: '#f59e0b' }} />
         Gestión y Cola de Revisión de Recetas ({pagination?.total || safeQueue.length})
       </h2>
@@ -88,7 +111,7 @@ export function ReviewQueue({
             </tr>
           </thead>
           <tbody>
-            {safeQueue.map(recipe => {
+            {filteredQueue.map(recipe => {
               const isEditing = editingRecipeId === recipe.id;
               const catObj = categories.find(c => c.id === recipe.category_id);
 

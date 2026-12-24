@@ -6,25 +6,34 @@ const router = Router();
 // GET /api/review
 router.get('/', (req, res) => {
   const db = getDb();
-  const { page = 1, limit = 9 } = req.query;
+  const { page = 1, limit = 9, search } = req.query;
 
   const pageNum = Math.max(1, parseInt(page, 10) || 1);
   const limitNum = Math.max(1, parseInt(limit, 10) || 9);
   const offset = (pageNum - 1) * limitNum;
 
   try {
-    const countStmt = db.prepare(`
-      SELECT COUNT(*) as total FROM recipes
-    `);
-    const { total } = countStmt.get();
-
-    const stmt = db.prepare(`
+    let countQuery = 'SELECT COUNT(*) as total FROM recipes r WHERE 1=1';
+    let dataQuery = `
       SELECT r.*, c.name as category_name FROM recipes r
       LEFT JOIN categories c ON r.category_id = c.id
-      ORDER BY r.created_at DESC
-      LIMIT ? OFFSET ?
-    `);
-    const rows = stmt.all(limitNum, offset);
+      WHERE 1=1
+    `;
+    const params = [];
+
+    if (search && search.trim() !== '') {
+      const searchTerm = `%${search.trim()}%`;
+      countQuery += ' AND (r.title LIKE ? OR r.short_description LIKE ? OR r.raw_text LIKE ?)';
+      dataQuery += ' AND (r.title LIKE ? OR r.short_description LIKE ? OR r.raw_text LIKE ?)';
+      params.push(searchTerm, searchTerm, searchTerm);
+    }
+
+    const countStmt = db.prepare(countQuery);
+    const { total } = countStmt.get(...params);
+
+    dataQuery += ' ORDER BY r.created_at DESC LIMIT ? OFFSET ?';
+    const stmt = db.prepare(dataQuery);
+    const rows = stmt.all(...params, limitNum, offset);
     const parsed = rows.map(r => ({
       ...r,
       ingredients: JSON.parse(r.ingredients || '[]'),
@@ -37,7 +46,7 @@ router.get('/', (req, res) => {
         total,
         page: pageNum,
         limit: limitNum,
-        totalPages: Math.ceil(total / limitNum)
+        totalPages: Math.ceil(total / limitNum) || 1
       }
     });
   } catch (err) {

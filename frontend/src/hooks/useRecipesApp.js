@@ -30,6 +30,18 @@ export function useRecipesApp() {
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('todas');
+  const [reviewSearchQuery, setReviewSearchQuery] = useState('');
+  const [debouncedReviewSearch, setDebouncedReviewSearch] = useState('');
+
+  // Debounce para la cola de revisión
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedReviewSearch(reviewSearchQuery);
+      setReviewPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [reviewSearchQuery]);
+
 
   // Debounce de 300ms para no saturar el backend al escribir
   useEffect(() => {
@@ -66,7 +78,9 @@ export function useRecipesApp() {
   const loadReviewQueue = useCallback(async (showLoader = true) => {
     if (showLoader) setLoading(true);
     try {
-      const res = await fetchReviewQueue({ page: reviewPage, limit: 9 });
+      const params = { page: reviewPage, limit: 9 };
+      if (debouncedReviewSearch) params.search = debouncedReviewSearch;
+      const res = await fetchReviewQueue(params);
       setReviewQueue(res.data || []);
       setReviewPagination(res.pagination || { total: 0, page: 1, limit: 9, totalPages: 1 });
     } catch (err) {
@@ -75,7 +89,7 @@ export function useRecipesApp() {
     } finally {
       if (showLoader) setLoading(false);
     }
-  }, [reviewPage]);
+  }, [reviewPage, debouncedReviewSearch]);
 
   const loadRecipes = useCallback(async () => {
     setLoading(true);
@@ -243,6 +257,8 @@ export function useRecipesApp() {
     activeTab,
     recipes,
     pagination,
+    reviewSearchQuery,
+    setReviewSearchQuery,
     page,
     setPage,
     categories,

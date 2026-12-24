@@ -1,5 +1,6 @@
 import React from 'react';
 import { BookOpen, Star, ClipboardList, Download, Plus } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 export function Header({ activeTab, setActiveTab, reviewCount, onOpenNewModal }) {
   return (
@@ -9,41 +10,50 @@ export function Header({ activeTab, setActiveTab, reviewCount, onOpenNewModal })
         <p>Biblioteca Inteligente de Recetas Caseras</p>
       </div>
       <div className="header-actions">
-        <button className="btn-primary" onClick={onOpenNewModal}>
+        <motion.button 
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          className="btn-primary" 
+          onClick={onOpenNewModal}
+        >
           <Plus size={18} style={{ marginRight: '6px', verticalAlign: 'middle' }} /> Nueva Receta
-        </button>
+        </motion.button>
       </div>
     </header>
   );
 }
 
 export function Navbar({ activeTab, setActiveTab, reviewCount, setOnlyFavorites, setSelectedRecipe }) {
+  const tabs = [
+    { id: 'recipes', label: 'Biblioteca', icon: BookOpen },
+    { id: 'favorites', label: 'Favoritos', icon: Star },
+    { id: 'review', label: `Cola de Revisión (${reviewCount})`, icon: ClipboardList },
+    { id: 'import', label: 'Importar Telegram', icon: Download },
+  ];
+
   return (
     <nav className="app-tabs">
-      <button 
-        className={activeTab === 'recipes' ? 'tab active' : 'tab'} 
-        onClick={() => { setActiveTab('recipes'); setOnlyFavorites(false); setSelectedRecipe(null); }}
-      >
-        <BookOpen size={18} style={{ marginRight: '6px', verticalAlign: 'middle' }} /> Biblioteca
-      </button>
-      <button 
-        className={activeTab === 'favorites' ? 'tab active' : 'tab'} 
-        onClick={() => { setActiveTab('favorites'); setOnlyFavorites(true); setSelectedRecipe(null); }}
-      >
-        <Star size={18} style={{ marginRight: '6px', verticalAlign: 'middle' }} /> Favoritos
-      </button>
-      <button 
-        className={activeTab === 'review' ? 'tab active' : 'tab'} 
-        onClick={() => { setActiveTab('review'); setSelectedRecipe(null); }}
-      >
-        <ClipboardList size={18} style={{ marginRight: '6px', verticalAlign: 'middle' }} /> Cola de Revisión ({reviewCount})
-      </button>
-      <button 
-        className={activeTab === 'import' ? 'tab active' : 'tab'} 
-        onClick={() => { setActiveTab('import'); setSelectedRecipe(null); }}
-      >
-        <Download size={18} style={{ marginRight: '6px', verticalAlign: 'middle' }} /> Importar Telegram
-      </button>
+      {tabs.map((tab) => {
+        const Icon = tab.icon;
+        const isActive = activeTab === tab.id;
+        return (
+          <motion.button
+            key={tab.id}
+            whileHover={{ y: -2 }}
+            whileTap={{ y: 0 }}
+            className={`tab ${isActive ? 'active' : ''}`}
+            onClick={() => {
+              setActiveTab(tab.id);
+              if (tab.id === 'recipes') setOnlyFavorites(false);
+              else if (tab.id === 'favorites') setOnlyFavorites(true);
+              setSelectedRecipe(null);
+            }}
+          >
+            <Icon size={18} style={{ marginRight: '8px', verticalAlign: 'middle' }} />
+            {tab.label}
+          </motion.button>
+        );
+      })}
     </nav>
   );
 }
